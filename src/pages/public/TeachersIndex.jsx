@@ -3,7 +3,7 @@ import { apiGet, apiDelete } from "../../utils/api";
 import { Link, useLocation } from "react-router-dom";
 import FlashMessage from "../../components/FlashMessage";
 import { messages } from "../../components/FlashMessageTexts";
-import { formatPersonName } from "../../utils/academicTitles";
+import { formatPersonName, compareBySurname } from "../../utils/academicTitles";
 
 const TeachersIndex = ({ isEditable }) => {
   const [teachers, setTeachers] = useState([]);
@@ -28,7 +28,9 @@ const TeachersIndex = ({ isEditable }) => {
 
   useEffect(() => {
     apiGet("/api/teachers")
-      .then((data) => setTeachers(data))
+      .then((data) =>
+        setTeachers([...data].sort((a, b) => compareBySurname(a.name, b.name)))
+      )
       .catch((error) => {
         setLoadingErrorState(true);
         console.error(error);
